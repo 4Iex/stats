@@ -1,0 +1,375 @@
+/* ============================================================
+   Reset & base
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:          #1a1a2e;
+  --surface:     #16213e;
+  --surface2:    #0f3460;
+  --accent:      #e94560;
+  --text:        #eaeaea;
+  --muted:       #8a8aa0;
+
+  --die-size:    72px;
+  --die-radius:  10px;
+
+  --red:         #c0392b;
+  --red-light:   #e74c3c;
+  --gray:        #5d6d7e;
+  --gray-light:  #85929e;
+  --green:       #1e8449;
+  --green-light: #27ae60;
+  --gold:        #d4ac0d;
+  --gold-light:  #f1c40f;
+
+  --selected-ring: 3px solid #f1c40f;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   Layout
+   ============================================================ */
+#app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+header h1 {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  text-align: center;
+  letter-spacing: 1px;
+  color: var(--accent);
+  padding: 0.5rem 0;
+  text-shadow: 0 0 12px rgba(233, 69, 96, 0.5);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--surface2);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+/* ============================================================
+   Roll controls
+   ============================================================ */
+.input-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#dice-input {
+  flex: 1 1 120px;
+  min-width: 100px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--surface2);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.1rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+#dice-input:focus {
+  border-color: var(--accent);
+}
+
+.btn {
+  padding: 0.55rem 1.1rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: filter 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary  { background: var(--accent);  color: #fff; }
+.btn-danger   { background: #7b0e1e;        color: #fff; }
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--muted);
+}
+
+.btn:hover { filter: brightness(1.15); }
+
+/* modifiers */
+.modifier-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.modifier-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-right: 0.25rem;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  padding: 0.3rem 0.65rem;
+  border-radius: 20px;
+  border: 1px solid var(--surface2);
+  background: var(--bg);
+  transition: background 0.2s, border-color 0.2s;
+  user-select: none;
+}
+
+.toggle input[type="checkbox"] {
+  display: none;
+}
+
+.toggle:has(input:checked) {
+  background: var(--surface2);
+  border-color: var(--accent);
+}
+
+.toggle-label {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.modifier-num {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.modifier-num select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--surface2);
+  border-radius: 6px;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.85rem;
+}
+
+/* threshold row */
+.threshold-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.threshold-row label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.threshold-row input[type="number"] {
+  width: 56px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--surface2);
+  border-radius: 6px;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* ============================================================
+   Stats bar
+   ============================================================ */
+.stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.stats-bar span strong {
+  color: var(--text);
+}
+
+#stat-successes { color: var(--green-light); }
+#stat-failures  { color: var(--red-light); }
+#stat-lethal    { color: var(--gold-light); }
+
+/* ============================================================
+   Dice grid
+   ============================================================ */
+.dice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-height: 80px;
+  padding: 0.5rem 0;
+}
+
+/* Single die */
+.die {
+  width: var(--die-size);
+  height: var(--die-size);
+  border-radius: var(--die-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  border: 2px solid transparent;
+  transition: transform 0.15s, box-shadow 0.15s;
+  user-select: none;
+  animation: pop-in 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+  to   { transform: scale(1)   rotate(0deg);   opacity: 1; }
+}
+
+@keyframes roll-spin {
+  0%   { transform: rotateY(0deg)   scale(1.1); }
+  50%  { transform: rotateY(180deg) scale(0.9); }
+  100% { transform: rotateY(360deg) scale(1);   }
+}
+
+.die.rolling {
+  animation: roll-spin 0.35s ease-out both;
+}
+
+.die:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+}
+
+.die.selected {
+  outline: var(--selected-ring);
+  outline-offset: 2px;
+}
+
+/* Colour themes */
+.die.failure {
+  background: var(--red);
+  color: #fff;
+}
+
+.die.neutral {
+  background: var(--gray);
+  color: #fff;
+}
+
+.die.success {
+  background: var(--green);
+  color: #fff;
+}
+
+.die.lethal {
+  background: var(--gold);
+  color: #1a1a1a;
+  box-shadow: 0 0 12px rgba(241, 196, 15, 0.6);
+}
+
+/* Remove indicator on hover */
+.die::after {
+  content: '✕';
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  font-size: 0.55rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+  color: rgba(255,255,255,0.7);
+}
+
+.die:hover::after {
+  opacity: 1;
+}
+
+/* ============================================================
+   History
+   ============================================================ */
+.history-panel h2 {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#history-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+#history-list li {
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--surface2);
+}
+
+#history-list li:last-child {
+  border-bottom: none;
+}
+
+/* ============================================================
+   Scrollbar (webkit)
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+/* ============================================================
+   Responsive tweaks
+   ============================================================ */
+@media (max-width: 480px) {
+  :root {
+    --die-size: 60px;
+  }
+
+  .btn {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.88rem;
+  }
+
+  #dice-input {
+    font-size: 1rem;
+  }
+}
