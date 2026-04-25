@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warhammer Dice Roller</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>&#9856; Warhammer Dice Roller</h1>
+    </header>
+
+    <section class="roll-controls card">
+      <div class="input-row">
+        <input
+          type="text"
+          id="dice-input"
+          placeholder="e.g. 10d6"
+          maxlength="12"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="btn-roll" class="btn btn-primary">Roll</button>
+        <button id="btn-reset" class="btn btn-danger">Reset</button>
+      </div>
+
+      <div class="modifier-row">
+        <span class="modifier-label">Modifiers:</span>
+
+        <label class="toggle">
+          <input type="checkbox" id="mod-reroll-ones" />
+          <span class="toggle-label">Reroll 1s</span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" id="mod-reroll-failed" />
+          <span class="toggle-label">Reroll Failed</span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" id="mod-sustained" />
+          <span class="toggle-label">Sustained Hits</span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" id="mod-lethal" />
+          <span class="toggle-label">Lethal Hits</span>
+        </label>
+
+        <label class="modifier-num">
+          <span>+/−</span>
+          <select id="mod-global">
+            <option value="-2">−2</option>
+            <option value="-1">−1</option>
+            <option value="0" selected>0</option>
+            <option value="1">+1</option>
+            <option value="2">+2</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="threshold-row">
+        <label for="threshold">
+          Success threshold (≥):
+          <input type="number" id="threshold" value="4" min="1" max="12" />
+        </label>
+        <button id="btn-remove-below" class="btn btn-secondary">
+          Remove Failures
+        </button>
+        <button id="btn-reroll-selected" class="btn btn-secondary">
+          Reroll Selected
+        </button>
+      </div>
+    </section>
+
+    <section class="stats-bar card">
+      <span id="stat-total">Total: 0</span>
+      <span id="stat-successes">Successes: 0</span>
+      <span id="stat-failures">Failures: 0</span>
+      <span id="stat-lethal">Lethal: 0</span>
+    </section>
+
+    <section id="dice-grid" class="dice-grid" aria-label="Dice pool"></section>
+
+    <section class="history-panel card" id="history-panel">
+      <h2>Roll History</h2>
+      <ul id="history-list"></ul>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
