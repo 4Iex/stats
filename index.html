@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Warhammer Dice Roller</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #121212;
+  color: #eee;
+  margin: 0;
+  padding: 16px 24px; /* ✅ SIDE PADDING ADDED */
+}
+
+/* OPTIONAL WRAPPER FOR CLEAN WIDTH CONTROL */
+.wrapper {
+  max-width: 1000px;
+}
+
+/* CONTROLS */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+input, button {
+  padding: 6px 8px;
+  font-size: 14px;
+}
+
+button {
+  background: #333;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #555;
+}
+
+/* BOARD */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ROW */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  width: 20px;
+  font-weight: bold;
+}
+
+.row button {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+/* DICE ROW */
+.dice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* DIE */
+.die {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 2px solid #222;
+  user-select: none;
+}
+
+.fail { background: #8b0000; }
+.mid { background: #444; }
+.success { background: #006400; }
+.lethal { outline: 3px solid gold; }
+.selected { outline: 3px solid cyan; }
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<h2>Warhammer Dice Roller</h2>
+
+<div class="controls">
+  <input id="diceInput" placeholder="10d6">
+
+  <button onclick="roll()">Roll</button>
+
+  <input id="threshold" type="number" value="4" style="width:60px">
+  <button onclick="removeBelow()">Remove &lt;</button>
+
+  <button onclick="rerollOnes()">Reroll 1s</button>
+  <button onclick="rerollFailed()">Reroll Failed</button>
+
+  <button onclick="applyModifier(1)">+1</button>
+  <button onclick="applyModifier(-1)">-1</button>
+
+  <button onclick="sustainedHits()">Sustained</button>
+  <button onclick="toggleLethal()">Lethal</button>
+
+  <button onclick="rerollSelected()">Reroll Selected</button>
+  <button onclick="resetDice()">Reset</button>
+</div>
+
+<div class="board" id="board"></div>
+
+</div>
+
+<script>
+let dice = [];
+let sides = 6;
+let lethal = false;
+let selected = new Set();
+
+/* ---------- INPUT ---------- */
+
+function parseInput(input) {
+  const match = input.toLowerCase().match(/(\d+)d(\d+)/);
+  if (!match) return null;
+  return { count: +match[1], sides: +match[2] };
+}
+
+function randomDie() {
+  return Math.floor(Math.random() * sides) + 1;
+}
+
+/* ---------- ROLL ---------- */
+
+function roll() {
+  const input = document.getElementById("diceInput").value;
+  const parsed = parseInput(input);
+
+  if (!parsed) {
+    alert("Use format like 10d6");
+    return;
+  }
+
+  dice = [];
+  selected.clear();
+  sides = parsed.sides;
+
+  for (let i = 0; i < parsed.count; i++) {
+    dice.push(randomDie());
+  }
+
+  render();
+}
+
+/* ---------- MODIFIERS (SAFE CLAMP) ---------- */
+
+function applyModifier(mod) {
+  dice = dice.map(d => {
+    let v = d + mod;
+    if (v < 1) v = 1;
+    if (v > 6) v = 6;
+    return v;
+  });
+
+  render();
+}
+
+/* ---------- ROW ACTIONS ---------- */
+
+function deleteUpTo(value) {
+  dice = dice.filter(d => d > value);
+  selected.clear();
+  render();
+}
+
+function rerollUpTo(value) {
+  dice = dice.map(d => d <= value ? randomDie() : d);
+  selected.clear();
+  render();
+}
+
+/* ---------- RULES ---------- */
+
+function rerollOnes() {
+  dice = dice.map(d => d === 1 ? randomDie() : d);
+  render();
+}
+
+function rerollFailed() {
+  const t = +document.getElementById("threshold").value;
+  dice = dice.map(d => d < t ? randomDie() : d);
+  render();
+}
+
+function sustainedHits() {
+  let extra = [];
+  dice.forEach(d => {
+    if (d === 6) extra.push(randomDie());
+  });
+  dice = dice.concat(extra);
+  render();
+}
+
+function toggleLethal() {
+  lethal = !lethal;
+  render();
+}
+
+function rerollSelected() {
+  dice = dice.map((d, i) =>
+    selected.has(i) ? randomDie() : d
+  );
+  selected.clear();
+  render();
+}
+
+function resetDice() {
+  dice = [];
+  selected.clear();
+  render();
+}
+
+/* ---------- REMOVE ---------- */
+
+function removeBelow() {
+  const t = +document.getElementById("threshold").value;
+  dice = dice.filter(d => d >= t);
+  selected.clear();
+  render();
+}
+
+/* ---------- RENDER ---------- */
+
+function render() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+
+  let buckets = {};
+  for (let i = 1; i <= 6; i++) buckets[i] = [];
+
+  dice.forEach((value, index) => {
+    buckets[value].push({ value, index });
+  });
+
+  for (let val = 1; val <= 6; val++) {
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = val;
+
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "Del ≤";
+    delBtn.onclick = () => deleteUpTo(val);
+
+    const rerollBtn = document.createElement("button");
+    rerollBtn.textContent = "Reroll ≤";
+    rerollBtn.onclick = () => rerollUpTo(val);
+
+    const diceRow = document.createElement("div");
+    diceRow.className = "dice-row";
+
+    buckets[val].forEach(d => {
+      const el = document.createElement("div");
+      el.className = "die";
+
+      if (d.value <= 2) el.classList.add("fail");
+      else if (d.value <= 4) el.classList.add("mid");
+      else el.classList.add("success");
+
+      if (lethal && d.value === 6) el.classList.add("lethal");
+      if (selected.has(d.index)) el.classList.add("selected");
+
+      el.textContent = d.value;
+
+      el.onclick = () => {
+        if (selected.has(d.index)) selected.delete(d.index);
+        else selected.add(d.index);
+        render();
+      };
+
+      el.oncontextmenu = (e) => {
+        e.preventDefault();
+        dice.splice(d.index, 1);
+        selected.clear();
+        render();
+      };
+
+      diceRow.appendChild(el);
+    });
+
+    row.appendChild(label);
+    row.appendChild(delBtn);
+    row.appendChild(rerollBtn);
+    row.appendChild(diceRow);
+
+    board.appendChild(row);
+  }
+}
+</script>
+
+</body>
+</html>
